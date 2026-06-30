@@ -1,0 +1,431 @@
+<!doctype html>
+
+<html data-theme="dark-gray" dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Storm Drainage Calculation</title><link href="assets/css/styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="brand">
+<div class="logo"><img alt="Storm Drainage Calculation logo" id="appLogo" src="assets/img/logo.png"/></div>
+<div class="brandText">
+<h1 data-i="appTitle" id="brandAppName">Storm Drainage Calculation</h1>
+<p id="brandProjectName">مشروع تصريف مياه الأمطار</p>
+<div class="brandContact">
+<span>👷 <b id="brandDesignerName">المهندس أحمد إبراهيم</b></span>
+<span>👤 <b id="brandPhoneNo">Developer: Ahmad Ibrahim</b></span>
+</div>
+</div>
+</div>
+<div class="nav" id="mainNav"></div>
+<div class="sideCard contactCard">
+<b>بيانات التواصل</b>
+<div class="line"><span>المصمم</span><span id="sideDesigner">المهندس أحمد إبراهيم</span></div>
+<div class="line"><span>Developer</span><span id="sidePhone">Ahmad Ibrahim</span></div>
+</div>
+<div class="sidebarQuick">
+<button class="miniBtn" onclick="showPage('hydraulic')">⚙️ الحسابات</button>
+</div>
+<div class="sideCard"><b data-i="status">الحالة</b><br/><span id="saveState">جاهز — يتم الحفظ تلقائيًا محليًا</span></div>
+</aside>
+<main class="main">
+<header class="topbar">
+<div class="titleBlock"><h2 id="pageTitle">لوحة التحكم</h2><p id="pageHint">ملخص سريع ونتائج الحسابات</p></div>
+<div class="actions">
+<button class="btn" onclick="showPage('settings')">الإعدادات</button>
+<button class="btn" data-i="saveProject" onclick="saveProjectFile()">حفظ مشروع</button>
+<button class="btn" data-i="openProject" onclick="document.getElementById('openFile').click()">فتح مشروع</button>
+<input accept=".json,.stormweb" class="fileInput" id="openFile" onchange="openProjectFile(event)" type="file"/>
+</div>
+</header>
+<section class="content">
+<div class="page active" id="dashboard">
+<div class="resultsHero">
+<div class="card">
+<div class="resultsIntro">
+<div class="resultsIntroIcon">✓</div>
+<div>
+<span class="pill">Results Dashboard</span>
+<h3 style="margin:12px 0 8px">النتائج</h3>
+<p class="muted" style="line-height:1.8;margin:0">هذه الصفحة تجمع أهم مخرجات الحسابات في مكان واحد. كل نتيجة موضح معها معناها وفائدتها حتى تكون المراجعة أسرع وأسهل قبل الاعتماد أو الطباعة من المتصفح.</p>
+<div class="miniActions"><button class="btn primary" onclick="showPage('hydraulic')">تعديل المدخلات</button></div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>حالة النتائج</h3>
+<p class="muted" style="line-height:1.8">القيم تتحدث تلقائيًا بعد الضغط على زر حساب داخل كل طريقة. إذا ظهرت علامة — فهذا يعني أن هذا الجزء لم يتم حسابه بعد.</p>
+<div class="sideCard" style="margin-top:12px"><b>ملاحظة هندسية</b><br/>النتائج المعروضة هنا ملخصة، أما الجداول والرسومات التفصيلية موجودة داخل صفحة الحسابات الهيدروليكية.</div>
+</div>
+</div>
+<div class="resultsGrid">
+<article class="resultCard">
+<div class="resultHead"><h3>IDF max Intensity</h3><span class="resultTag">IDF</span></div>
+<div class="resultValue" id="mIDF">—</div>
+<div class="resultText"><p><b>معناها:</b> أكبر شدة مطر محسوبة من منحنى الشدة–المدة IDF ضمن مدد التصميم.</p><p><b>تستخدم في:</b> اختيار شدة المطر المناسبة للحسابات الهيدروليكية وحسابات التصريف.</p></div>
+</article>
+<article class="resultCard">
+<div class="resultHead"><h3>Runoff Depth</h3><span class="resultTag">SCS CN</span></div>
+<div class="resultValue" id="mCN">—</div>
+<div class="resultText"><p><b>معناها:</b> عمق الجريان السطحي الناتج من المطر بعد الفواقد الابتدائية والتخزين.</p><p><b>تستخدم في:</b> تقدير كمية المياه التي ستتحول إلى جريان بدلاً من التسرب أو التخزين.</p></div>
+</article>
+<article class="resultCard">
+<div class="resultHead"><h3>Rainfall Distribution Rows</h3><span class="resultTag">Rainfall Designer</span></div>
+<div class="resultValue" id="mRain">—</div>
+<div class="resultText"><p><b>معناها:</b> عدد نقاط/صفوف التوزيع الزمني للمطر الناتج من النمط المختار.</p><p><b>تستخدم في:</b> مراجعة دقة التوزيع الزمني وتمثيل العاصفة كمنحنى تراكمي أو Hyetograph.</p></div>
+</article>
+<article class="resultCard">
+<div class="resultHead"><h3>Peak Discharge</h3><span class="resultTag">Rational Method</span></div>
+<div class="resultValue" id="mRunoff">—</div>
+<div class="resultText"><p><b>معناها:</b> أقصى تصريف سطحي محسوب حسب معامل الجريان وشدة المطر والمساحة.</p><p><b>تستخدم في:</b> تقدير سعة المواسير أو القنوات أو عناصر تصريف مياه الأمطار.</p></div>
+</article>
+</div>
+<div class="moduleCards" id="dashboardWorkflowCards">
+<div class="moduleCard"><span class="tag">01</span><strong>بيانات المشروع</strong><span>اضبط اسم المشروع والمصمم وبيانات التواصل.</span></div>
+<div class="moduleCard"><span class="tag">02</span><strong>بيانات المطر الخام</strong><span>ارفع ملف أو استخدم الإحداثيات لتجهيز بيانات المطر.</span></div>
+<div class="moduleCard"><span class="tag">03</span><strong>IDF وشدة المطر</strong><span>اعتمد جدول الشدات واستخرج I عند Tc.</span></div>
+<div class="moduleCard"><span class="tag">04</span><strong>الحسابات والتقرير</strong><span>نفذ CN وRational Method وصدّر الرسومات والجداول.</span></div>
+</div>
+</div>
+<div class="page" id="project">
+<div class="pageHeroMini">
+<div class="card">
+<div class="heroTitle"><div class="heroBadge">🗂️</div><div><h3>إعداد المشروع والهوية</h3><p>هذه الصفحة تضبط البيانات التي تظهر في القائمة الجانبية والتقارير: اسم المشروع، المصمم، بيانات التواصل، والملاحظات.</p></div></div>
+</div>
+<div class="card">
+<div class="projectPreview"><img alt="logo" src="assets/img/logo.png"/><div><h3 id="projectPreviewTitle">Storm Drainage Calculation</h3><p id="projectPreviewDesigner">المهندس أحمد إبراهيم</p><p id="projectPreviewPhone">Developer: Ahmad Ibrahim</p></div></div>
+</div>
+</div>
+<div class="grid">
+<div class="card col7"><h3 data-i="projectSetup">إعداد المشروع</h3><div class="form">
+<div class="field full"><label data-i="projectName">اسم المشروع</label><input id="projectName" oninput="updateBrandInfo();safePersist()" value="Storm Drainage Calculation"/><small>يظهر في عنوان التقرير وفي القائمة الجانبية.</small></div>
+<div class="field"><label data-i="designer">المصمم</label><input id="designer" oninput="updateBrandInfo();safePersist()" value="المهندس أحمد إبراهيم"/><small>اسم المهندس أو الجهة المسؤولة عن التصميم.</small></div>
+<div class="field"><label>بيانات التواصل</label><input id="phone" oninput="updateBrandInfo();safePersist()" value="Developer: Ahmad Ibrahim"/><small>يظهر في القائمة الجانبية والتقرير النهائي.</small></div>
+<div class="field"><label>كود/مرجع التصميم</label><input id="designCode" oninput="safePersist()" value="Local drainage criteria"/><small>مثال: كود محلي، اشتراطات بلدية، أو تقرير هيدرولوجي.</small></div>
+<div class="field full"><label data-i="notes">ملاحظات</label><textarea id="notes" oninput="safePersist()" placeholder="اكتب أي افتراضات تصميم أو مراجع مستخدمة..." rows="5"></textarea></div>
+</div></div>
+<div class="card col5"><h3 data-i="dataTools">أدوات البيانات</h3><p class="muted" data-i="dataToolsText">الحفظ والفتح هنا يعملان كملف مشروع ويب. بياناتك تُحفظ أيضًا في المتصفح تلقائيًا.</p><div class="toolbar"><button class="btn primary" data-i="saveProject" onclick="saveProjectFile()">حفظ مشروع</button><button class="btn" data-i="sample" onclick="loadSample()">بيانات تجريبية</button><button class="btn danger" data-i="reset" onclick="resetApp()">مسح البيانات</button></div><div class="noteBox"><b>نصيحة:</b> حدّث بيانات المصمم وبيانات التواصل مرة واحدة، وستظهر تلقائيًا في القائمة الجانبية ومعاينة المشروع والتقرير.</div></div>
+</div>
+</div>
+<div class="page" id="rawRainfall">
+<div class="grid">
+<div class="card col12" style="background:linear-gradient(135deg,rgba(51,214,166,.10),rgba(77,163,255,.07)),var(--panel);">
+<div class="idfSectionHead">
+<div>
+<h3>تبويب مستقل: بيانات المطر الخام</h3>
+<p class="muted" style="line-height:1.8;margin:4px 0 0">هذه الصفحة مخصصة بالكامل للمرحلة الأولى قبل IDF: تحديد الموقع، اختيار المصدر، رفع/جلب البيانات الخام، فحص الجودة، استخراج Annual Max، ثم توليد جدول IDF واعتماده في تبويب IDF.</p>
+</div>
+<span class="pill">قابل للتوسعة لاحقًا</span>
+</div>
+<div class="toolbar">
+<button class="btn primary" onclick="showPage('idfDesign')">الذهاب إلى تبويب IDF المعتمد</button>
+<button class="btn" onclick="loadRawRainSample()">تجربة مثال سريع</button>
+</div>
+</div>
+<div class="card col12" id="rawRainHelperCard">
+<div class="idfSectionHead">
+<div>
+<h3>مساعد بيانات المطر الخام</h3>
+<p class="muted" style="line-height:1.8;margin:4px 0 0">تم تنظيم الصفحة كـ workflow واضح: موقع → مصدر → بيانات → فحص جودة → Annual Max → IDF. الهدف أن المستخدم لا يحتاج أن يعرف كل التفاصيل من البداية؛ يمشي خطوة خطوة حتى يعتمد جدول IDF في التبويب التالي.</p>
+</div>
+<span class="pill">Raw rainfall workflow</span>
+</div>
+<div class="rawProgress" id="rawWorkflowProgress">
+<span class="active">1. الموقع</span><span>2. المصدر</span><span>3. البيانات</span><span>4. الفحص</span><span>5. الاعتماد</span>
+</div>
+</div>
+<div class="card col12">
+<div class="rawStepHeader">
+<div class="rawStepTitle"><div class="rawStepNo">1</div><div><h3>الموقع وفترة البيانات</h3><p>أدخل الإحداثيات لو ستجلب بيانات أونلاين، أو اتركها فارغة لو سترفع ملف محطة جاهز. الفترة الزمنية تستخدم في بناء رابط المصدر وفي توثيق التقرير.</p></div></div>
+<span class="pill">Location</span>
+</div>
+<div class="form idfMetaForm">
+<div class="field"><label>Latitude</label><input id="raw_lat" placeholder="مثال: 30.0444" step="0.000001" type="number"/><small class="rawHint">خط العرض بين -90 و 90. في مصر مثلًا القاهرة حوالي 30.0444.</small></div>
+<div class="field"><label>Longitude</label><input id="raw_lon" placeholder="مثال: 31.2357" step="0.000001" type="number"/><small class="rawHint">خط الطول بين -180 و 180. يستخدم مع المصدر الأونلاين لاختيار أقرب خلية بيانات.</small></div>
+<div class="field"><label>Start year</label><input id="raw_start_year" step="1" type="number" value="2010"/><small class="rawHint">كلما زاد عدد السنوات زادت موثوقية التحليل الإحصائي. أقل من 10 سنوات يعتبر مبدئي جدًا.</small></div>
+<div class="field"><label>End year</label><input id="raw_end_year" step="1" type="number" value="2024"/><small class="rawHint">يفضل مراجعة توفر البيانات قبل اختيار سنة حديثة جدًا، لأن بعض المصادر تتأخر في التحديث.</small></div>
+</div>
+<div class="rawActionRow" style="margin-top:12px"><button class="btn" onclick="fillRawCairoLocation()">مثال موقع القاهرة</button><button class="btn" onclick="validateRawLocationUI()">فحص الموقع والفترة</button></div>
+</div>
+<div class="card col12">
+<div class="rawStepHeader">
+<div class="rawStepTitle"><div class="rawStepNo">2</div><div><h3>اختيار مصدر البيانات</h3><p>اختر هل ستعمل من ملف مرفوع، أو مصدر أونلاين، أو جدول Annual Max جاهز. البرنامج يعرض لك متى يكون المصدر مناسبًا ومتى يكون تقديريًا فقط.</p></div></div>
+<span class="pill">Source</span>
+</div>
+<div class="rawSourceCards">
+<div class="rawSourceCard"><b>رفع CSV/TXT</b>أفضل خيار لو لديك ملف محطة. الصيغة: datetime,rain_mm.</div>
+<div class="rawSourceCard"><b>Open-Meteo</b>سهل وسريع بالإحداثيات. مناسب للتحليل المبدئي وليس بديلًا للكود.</div>
+<div class="rawSourceCard"><b>NASA POWER</b>مصدر عالمي أونلاين. جيد للمراجعة الأولية حسب توفر البيانات.</div>
+<div class="rawSourceCard"><b>Annual Max</b>لو عندك القيم القصوى السنوية جاهزة؛ اختصر خطوة معالجة السلسلة الزمنية.</div>
+</div>
+<div class="form idfMetaForm">
+<div class="field"><label>مصدر البيانات</label><select id="raw_source" onchange="updateRawSourceGuidance()"><option selected="" value="upload">رفع ملف CSV/TXT من محطة أو مصدر خارجي</option><option value="openmeteo">Open-Meteo Historical API - يحتاج إنترنت</option><option value="nasa">NASA POWER API - يحتاج إنترنت</option><option value="annualmax">Annual Max Table جاهز</option></select><small class="rawHint" id="rawSourceHint">ابدأ برفع ملف CSV لو لديك بيانات محطة فعلية.</small></div>
+<div class="field"><label>زمن القراءة الخام <span class="unitBadge">min</span></label><input id="raw_interval_min" min="1" step="1" type="number" value="60"/><small class="rawHint">لو البيانات Hourly اجعلها 60. لو 15 دقيقة اجعلها 15. لا يمكن اشتقاق مدد أقصر من زمن القراءة إلا بتقريب غير تصميمي.</small></div>
+<div class="field"><label>Durations للتحليل <span class="unitBadge">min</span></label><input id="raw_durations" value="60,120,180,360,720,1440"/><small class="rawHint">استخدم مدد مساوية أو أكبر من زمن القراءة الخام. للمدد 5 و10 و15 دقيقة تحتاج بيانات sub-hourly أو معاملات تحويل محلية.</small></div>
+<div class="field"><label>Return periods <span class="unitBadge">year</span></label><input id="raw_return_periods" value="2,5,10,25,50,100"/><small class="rawHint">فترات الرجوع المطلوبة في جدول IDF النهائي.</small></div>
+</div>
+<div class="rawActionRow" style="margin-top:12px">
+<button class="btn" onclick="setRawDurationsPreset('hourly')">مدد Hourly</button>
+<button class="btn" onclick="setRawDurationsPreset('subhourly')">مدد Sub-hourly</button>
+<button class="btn" onclick="setRawDurationsPreset('daily')">مدد حتى 24 ساعة</button>
+<button class="btn" onclick="buildRainfallSourceURL()">تجهيز رابط المصدر</button>
+<button class="btn" onclick="copyRawSourceURL()">نسخ رابط المصدر</button>
+</div>
+</div>
+<div class="card col12">
+<div class="rawStepHeader">
+<div class="rawStepTitle"><div class="rawStepNo">3</div><div><h3>إدخال أو جلب البيانات الخام</h3><p>ارفع ملف، اجلب من الإنترنت، أو الصق البيانات يدويًا. يمكن استخدام المثال التعليمي لاختبار المسار بالكامل قبل إدخال بيانات حقيقية.</p></div></div>
+<span class="pill">Input</span>
+</div>
+<div class="toolbar idfToolbar">
+<input accept=".csv,.txt" class="fileInput" id="raw_rain_file" onchange="handleRawRainFile(event)" type="file"/>
+<button class="btn primary" onclick="$('raw_rain_file').click()">رفع ملف مطر خام</button>
+<button class="btn" onclick="fetchOnlineRainfallData()">جلب بيانات أونلاين</button>
+<button class="btn" onclick="loadRawRainSample()">مثال بيانات خام</button>
+<button class="btn" onclick="loadRawAnnualMaxTemplate()">قالب Annual Max</button>
+<button class="btn danger" onclick="clearRawRainData()">مسح البيانات</button>
+</div>
+<div class="noteBox" id="rawDesignWarning"><b>تنبيه تصميمي:</b> البيانات الأونلاين أو Reanalysis مفيدة للتحليل الأولي، لكنها لا تلغي ضرورة الرجوع للكود المحلي أو تقرير هيدرولوجي معتمد في التصميم النهائي. إذا كانت البيانات يومية فقط فهي لا تكفي لاشتقاق 5 و10 و15 دقيقة بدقة تصميمية.</div>
+<textarea id="raw_rain_data" oninput="markRawDataEdited()" placeholder="صيغة 1: datetime,rain_mm\n2020-01-01 00:00,0\n2020-01-01 01:00,1.2\n\nصيغة 2 Annual Max جاهز:\nYear,60,120,360,1440\n2010,22,31,48,75" rows="12" spellcheck="false" style="direction:ltr;text-align:left"></textarea>
+<div class="rawActionRow" style="margin-top:10px"><button class="btn" onclick="showRawFormatHelp()">شرح الصيغ المقبولة</button><button class="btn" onclick="validateRawRainfallUI()">فحص قراءة البيانات</button></div>
+<div class="rawCodeBox" id="rawFormatHelp" style="display:none;margin-top:10px">Time Series format:\ndatetime,rain_mm\n2020-01-01 00:00,0\n2020-01-01 01:00,1.2\n\nAnnual Max format:\nYear,60,120,360,1440\n2010,22,31,48,75</div>
+</div>
+<div class="card col12">
+<div class="rawStepHeader">
+<div class="rawStepTitle"><div class="rawStepNo">4</div><div><h3>فحص الجودة والتحويل</h3><p>قبل توليد IDF، افحص هل البيانات مقروءة، هل عدد السنوات كافٍ، وهل المدد المطلوبة مناسبة لزمن القراءة الخام.</p></div></div>
+<span class="pill">Quality Check</span>
+</div>
+<div class="rawMiniStats">
+<div class="metric"><strong id="rawStatRows">—</strong><span>Rows</span></div>
+<div class="metric"><strong id="rawStatYears">—</strong><span>Years</span></div>
+<div class="metric"><strong id="rawStatMax">—</strong><span>Max rain</span></div>
+<div class="metric"><strong id="rawStatStatus">—</strong><span>Status</span></div>
+</div>
+<div class="toolbar idfToolbar">
+<button class="btn" onclick="validateRawRainfallUI()">1. فحص جودة البيانات</button>
+<button class="btn primary" onclick="generateIDFFromRawRainfall()">2. توليد IDF من البيانات الخام</button>
+<button class="btn" onclick="adoptRawGeneratedIDF()">3. اعتماد جدول IDF الناتج</button>
+<button class="btn" onclick="showPage('idfDesign')">فتح تبويب IDF</button>
+</div>
+<div class="idfStatusBox" id="rawRainStatus">ابدأ من الأعلى: حدّد الموقع والمصدر ثم ارفع/اجلب البيانات واضغط فحص جودة البيانات.</div>
+</div>
+<div class="grid col12" style="grid-column:span 12">
+<div class="card col6" style="box-shadow:none"><h3>Annual Maximum Series</h3><p class="muted" style="line-height:1.7;margin-top:-4px">أكبر عمق مطر سنوي لكل مدة. هذه هي قاعدة التحليل الإحصائي قبل تحويلها إلى شدات IDF.</p><div class="tableWrap"><table id="rawAnnualMaxTable"><thead></thead><tbody></tbody></table></div></div>
+<div class="card col6" style="box-shadow:none"><h3>IDF الناتج من البيانات الخام</h3><p class="muted" style="line-height:1.7;margin-top:-4px">القيم هنا شدة مطر mm/hr مبدئية باستخدام Gumbel، ويمكن اعتمادها في جدول الشدات المعتمد.</p><div class="tableWrap"><table id="rawGeneratedIDFTable"><thead></thead><tbody></tbody></table></div></div>
+</div>
+</div>
+</div>
+<div class="page" id="idfDesign">
+<div class="resultsHero">
+<div class="card">
+<div class="resultsIntro">
+<div class="resultsIntroIcon">IDF</div>
+<div>
+<span class="pill">Pre-calculation stage</span>
+<h3 style="margin:12px 0 8px">IDF &amp; شدة المطر التصميمية</h3>
+<p class="muted" style="line-height:1.8;margin:0">هذه الصفحة هي مصدر قيمة شدة المطر I قبل الحسابات الهيدروليكية. المنحنى ليس ثابتًا؛ يتم بناؤه من البيانات التي تدخلها: جدول شدات معتمد، أو معاملات IDF من الكود/الدراسة، أو نموذج تجريبي للتعلم.</p>
+<div class="miniActions"><button class="btn primary" onclick="applyDesignIntensityToRunoff()">استخدم I في الحسابات</button><button class="btn" onclick="showPage('hydraulic');showCalc('runoffPage')">افتح Rational Method</button></div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3>ناتج التصميم</h3>
+<div class="metricGrid" style="grid-template-columns:repeat(3,1fr)">
+<div class="metric"><strong id="designIntensityMetric">—</strong><span>Design Intensity I</span></div>
+<div class="metric"><strong id="designReturnMetric">—</strong><span>Return Period / Tc</span></div>
+<div class="metric"><strong id="designSourceMetric">—</strong><span>Data source</span></div>
+</div>
+<div class="sideCard" style="margin-top:12px">القاعدة: لا تعتمد القيم التجريبية في التصميم النهائي. استخدم جدول IDF أو معاملات صادرة من الكود، البلدية، الاستشاري، أو دراسة هيدرولوجية.</div>
+</div>
+</div>
+<div class="card idfFlowCard">
+<h3>كيف تستخدم التبويب؟</h3>
+<div class="idfSteps">
+<div><b>1</b><span>ابدأ من البيانات الخام أو IDF جاهز</span><small>إحداثيات/ملف مطر خام أو جدول شدات أو معاملات.</small></div>
+<div><b>2</b><span>حدد Tc وفترة الرجوع</span><small>مثلاً 15 دقيقة و10 سنوات.</small></div>
+<div><b>3</b><span>ولّد المنحنى</span><small>الرسم والجدول يتبنيان من مدخلاتك.</small></div>
+<div><b>4</b><span>أرسل I للحسابات</span><small>تدخل تلقائيًا في Rational Method.</small></div>
+</div>
+</div>
+<div class="grid">
+<div class="card col4">
+<h3>مدخلات التصميم</h3>
+<p class="muted" style="line-height:1.8;margin-top:-4px">هذا الجزء يحدد <b>من أين ستأتي شدة المطر I</b> وكيف سيتم التقاطها عند مدة التركيز وفترة الرجوع المطلوبة.</p>
+<div class="form">
+<div class="field full">
+<label>اسم المحطة / المصدر</label>
+<input id="design_station" placeholder="مثال: Cairo Station / Municipality IDF / Hydrology Report" value="Manual IDF Source"/>
+<small class="commandHelp"><b>لماذا مهم؟</b> يظهر في التقرير والرسم ويمنع خلط بيانات محطة أو مدينة بأخرى.</small>
+</div>
+<div class="field">
+<label>Tc <span class="unitBadge">min</span></label>
+<input id="design_tc" min="1" step="0.1" type="number" value="10"/>
+<small class="commandHelp"><b>شرح Tc:</b> هو زمن التركيز، أي الزمن التقريبي الذي تحتاجه أبعد قطرة مطر في الحوض لتصل إلى نقطة الصرف. عند التصميم نستخدم شدة المطر لمدة مساوية تقريبًا لـ Tc، لأن هذه الحالة تعطي التصرف التصميمي الحرج.</small>
+<small class="commandHelp"><b>كيف أختاره؟</b> احسبه من تبويب معاملات زمن التركيز أو من الدراسة الهيدرولوجية. لو لا تعرفه كبداية استخدم 10–20 دقيقة للمناطق الصغيرة، ثم عدله بعد الحساب الفعلي.</small>
+<small class="commandHelp"><b>ماذا يفعل البرنامج؟</b> يذهب إلى جدول/منحنى IDF ويستخرج قيمة <b>I</b> عند هذه المدة. إذا كانت Tc بين مدتين، يعمل Interpolation تلقائيًا بينهما.</small>
+</div>
+<div class="field">
+<label>Return Period <span class="unitBadge">year</span></label>
+<select id="design_return"><option>2</option><option>5</option><option selected="">10</option><option>25</option><option>50</option><option>100</option></select>
+<small class="commandHelp"><b>شرح Return Period:</b> هي فترة الرجوع التصميمية للعاصفة، مثل 10 أو 25 أو 50 سنة. معناها مستوى الحماية المطلوب للمشروع، وليست مدة تشغيل المشروع.</small>
+<small class="commandHelp"><b>كيف أختارها؟</b> اخترها حسب الكود/المالك/أهمية الطريق أو المنشأ. مشروعات بسيطة قد تستخدم 5–10 سنوات، طرق رئيسية أو مناطق حساسة قد تحتاج 25–50 سنة أو أكثر حسب المتطلبات.</small>
+<small class="commandHelp"><b>تأثيرها على الحساب:</b> كلما زادت فترة الرجوع زادت شدة المطر <b>I</b> غالبًا، وبالتالي يزيد التصرف التصميمي Q وقد يزيد قطر المواسير أو أبعاد القنوات.</small>
+</div>
+<div class="field full">
+<label>طريقة الإدخال</label>
+<select id="design_mode" onchange="switchDesignMode()"><option selected="" value="table">جدول شدات جاهز: الأسهل والأوضح</option><option value="coeffs">معاملات IDF: a,b,c,d لكل فترة رجوع</option><option value="demo">نموذج تجريبي للتعلم فقط</option></select>
+<small class="commandHelp"><b>جدول شدات جاهز</b> للمستخدم العادي عنده جدول من تقرير/كود. <b>معاملات IDF</b> للمتقدم عنده معادلة ومعاملات. <b>النموذج التجريبي</b> للتجربة فقط وليس للتصميم.</small>
+</div>
+<div class="field full">
+<label>Durations <span class="unitBadge">min</span></label>
+<input id="design_durations" value="5,10,15,20,30,60,120,180,360,720,1440"/>
+<small class="commandHelp"><b>ما هي؟</b> مدد المطر التي سيُرسم عندها منحنى IDF. اكتبها بالدقائق ومفصولة بفواصل. يجب أن تغطي قيمة Tc؛ مثلًا لو Tc = 75 دقيقة خلي عندك 60 و120 أو أضف 75.</small>
+<div class="inputAssist">
+<button class="miniBtn" onclick="setDesignDurations('standard')" type="button">مدد قياسية</button>
+<button class="miniBtn" onclick="setDesignDurations('short')" type="button">عواصف قصيرة</button>
+<button class="miniBtn" onclick="setDesignDurations('daily')" type="button">حتى 24 ساعة</button>
+<button class="miniBtn" onclick="syncDurationsFromDesignTable()" type="button">من الجدول</button>
+<button class="miniBtn" onclick="cleanDesignDurationsUI()" type="button">تنظيف وترتيب</button>
+</div>
+<div class="idfWarningLine" id="designDurationsStatus">نصيحة: لا تجعل المدد قليلة جدًا؛ كلما زادت نقاط المدد صار المنحنى أوضح وأدق.</div>
+</div>
+<div class="field full"><button class="btn primary" onclick="calcDesignIDF(true)">توليد/تحديث منحنى IDF</button><small class="commandHelp">هذا الزر يعيد بناء الجدول والرسم وقيمة Design Intensity I من آخر بيانات أدخلتها.</small></div>
+<div class="field full"><button class="btn" onclick="loadDesignTableSample()">ملء جدول مثال</button><button class="btn ghost" onclick="clearDesignInputs()">تفريغ مدخلات IDF</button></div>
+</div>
+</div>
+<div class="card col12" id="rawRainShortcutCard">
+<div class="idfSectionHead">
+<div>
+<h3>هل لا تملك جدول IDF جاهز؟</h3>
+<p class="muted" style="line-height:1.8;margin:4px 0 0">انتقل إلى تبويب <b>بيانات المطر الخام</b> لاستخدام الإحداثيات أو ملف CSV أو مصدر أونلاين، ثم ارجع هنا بعد اعتماد جدول IDF الناتج.</p>
+</div>
+<button class="btn primary" onclick="showPage('rawRainfall')">فتح بيانات المطر الخام</button>
+</div>
+</div>
+<div class="card col8" id="designTableCard">
+<div class="idfSectionHead">
+<div>
+<h3>جدول شدات المطر المعتمد</h3>
+<p class="muted" style="line-height:1.8;margin:4px 0 0">هذا هو المصدر الرئيسي للمنحنى. المستخدم لا يرسم المنحنى بنفسه؛ هو يدخل جدول الشدات من الكود/التقرير، والبرنامج يحوّله إلى منحنيات IDF وقيمة I التصميمية.</p>
+</div>
+<span class="pill">الوحدة الحالية: mm/hr</span>
+</div>
+<div class="idfHelpGrid">
+<div class="idfHelpBox"><b>العمود الأول</b><span>Duration بالدقائق، مثل 5 و10 و15 و60.</span></div>
+<div class="idfHelpBox"><b>رؤوس الأعمدة</b><span>فترات الرجوع بالسنوات، مثل 2 و5 و10 و25 و50 و100.</span></div>
+<div class="idfHelpBox"><b>داخل الجدول</b><span>شدة المطر I بوحدة mm/hr، وليست عمق المطر mm.</span></div>
+<div class="idfHelpBox"><b>اتجاه القيم</b><span>كلما زادت المدة تقل الشدة، وكلما زادت فترة الرجوع تزيد الشدة.</span></div>
+</div>
+<div class="form idfMetaForm">
+<div class="field"><label>مرجع/كود الجدول</label><input id="design_table_ref" placeholder="مثال: كود البلدية، تقرير هيدرولوجي، محطة أرصاد" value="Manual / Local Authority"/></div>
+<div class="field"><label>تاريخ/إصدار البيانات</label><input id="design_table_date" placeholder="مثال: 2026 أو Rev.2" value="2026"/></div>
+<div class="field"><label>صيغة اللصق</label><select id="design_table_delimiter"><option selected="" value="auto">تلقائي: comma / tab / semicolon</option><option value=",">Comma CSV</option><option value="tab">Tab من Excel</option><option value=";">Semicolon</option></select></div>
+<div class="field"><label>نوع القيم</label><select id="design_table_unit"><option selected="" value="intensity">Intensity mm/hr</option><option value="depth">Rainfall depth mm - حوّلها إلى mm/hr</option></select></div>
+</div>
+<div class="toolbar idfToolbar">
+<input accept=".csv,.txt" class="fileInput" id="design_csv_file" onchange="handleDesignIDFFile(event)" type="file"/>
+<button class="btn" onclick="$('design_csv_file').click()">استيراد CSV/TXT</button>
+<button class="btn" onclick="normalizeDesignTableText()">تنسيق الجدول</button>
+<button class="btn" onclick="validateDesignTableUI()">فحص الجدول</button>
+<button class="btn" onclick="buildBlankDesignTemplate()">قالب فارغ</button>
+<button class="btn" onclick="loadDesignTableSample()">مثال تعليمي</button>
+</div>
+<textarea id="design_table" rows="13" spellcheck="false" style="direction:ltr;text-align:left">Duration,2,5,10,25,50,100
+5,110,135,155,180,205,230
+10,82,101,116,135,154,173
+15,67,82,94,110,125,141
+20,57,70,81,94,107,120
+30,44,54,62,72,82,92
+60,27,33,38,44,50,56
+120,16,20,23,27,30,34
+180,12,15,17,20,23,26
+360,7.2,8.8,10.1,11.8,13.4,15.1
+720,4.3,5.3,6.1,7.1,8.0,9.0
+1440,2.6,3.2,3.7,4.3,4.9,5.5</textarea>
+<div class="idfStatusBox" id="designTableStatus">اضغط <b>فحص الجدول</b> للتأكد من أن القيم منطقية قبل اعتمادها.</div>
+<div class="noteBox"><b>مهم:</b> لو التقرير يعطي أعماق مطر mm وليس شدات mm/hr، اختار "Rainfall depth mm" ثم اضغط تنسيق الجدول؛ البرنامج سيحوّل العمق إلى شدة باستخدام: I = Depth × 60 / Duration.</div>
+</div>
+<div class="card col8" id="designCoeffCard" style="display:none">
+<div class="idfSectionHead">
+<div>
+<h3>معاملات IDF لكل فترة رجوع</h3>
+<p class="muted" style="line-height:1.8;margin:4px 0 0">هذا وضع متقدم. استخدمه فقط عندما يعطيك الكود أو التقرير معاملات معادلة IDF بدل جدول شدات جاهز.</p>
+</div>
+<span class="pill">Advanced input</span>
+</div>
+<div class="idfHelpGrid">
+<div class="idfHelpBox"><b>Return Period</b><span>فترة الرجوع بالسنوات: 2 أو 5 أو 10... وهي أول رقم في كل صف.</span></div>
+<div class="idfHelpBox"><b>a</b><span>معامل مستوى الشدة. زيادته ترفع المنحنى كله تقريبًا.</span></div>
+<div class="idfHelpBox"><b>b</b><span>إزاحة زمنية بالدقائق داخل المقام. غالبًا قيمة صغيرة موجبة.</span></div>
+<div class="idfHelpBox"><b>c / d</b><span>c يتحكم في هبوط الشدة مع الزمن. d للمعادلة العامة فقط.</span></div>
+</div>
+<div class="form">
+<div class="field full">
+<label>صيغة المعادلة المستخدمة</label>
+<select id="design_formula" onchange="updateDesignFormulaHelp()"><option selected="" value="sherman">Sherman: I = a / (t + b)^c</option><option value="general">General: I = a × t^d / (t + b)^c</option></select>
+<div class="idfMiniFormula" id="designFormulaHelp">I = a / (t + b)^c<br/>t بالدقائق، I بوحدة mm/hr إذا كانت معاملات المصدر مبنية على هذه الوحدة.</div>
+<small class="commandHelp">لا تغيّر نوع المعادلة إلا لو التقرير ذكرها صراحة. نفس الأرقام قد تعطي نتائج مختلفة عند تغيير الصيغة.</small>
+</div>
+<div class="field full">
+<label>جدول المعاملات</label>
+<textarea id="design_coeffs" rows="9" spellcheck="false" style="direction:ltr;text-align:left">2,760,10,0.78,0
+5,930,10,0.78,0
+10,1100,10,0.78,0
+25,1320,10,0.78,0
+50,1500,10,0.78,0
+100,1720,10,0.78,0</textarea>
+<small class="commandHelp"><b>طريقة الكتابة:</b> كل صف = ReturnPeriod,a,b,c,d. مثال: 10,1100,10,0.78,0. لا تكتب وحدات أو تعليقات داخل الجدول حتى لا تتعطل القراءة.</small>
+<div class="inputAssist">
+<button class="miniBtn" onclick="loadDesignCoeffSample()" type="button">مثال معاملات</button>
+<button class="miniBtn" onclick="buildDesignCoeffTemplate()" type="button">قالب فارغ</button>
+<button class="miniBtn" onclick="validateDesignCoefficientsUI()" type="button">فحص المعاملات</button>
+</div>
+</div>
+</div>
+<div class="idfStatusBox" id="designCoeffStatus">اضغط <b>فحص المعاملات</b> للتأكد من أن الصفوف مقروءة وأن المنحنيات منطقية قبل الاعتماد.</div>
+<div class="noteBox"><b>مهم:</b> معاملات IDF لا يتم تخمينها يدويًا. مصدرها الطبيعي هو كود محلي، دراسة هيدرولوجية، محطة أرصاد، أو تحليل إحصائي لبيانات مطر تاريخية. البرنامج هنا يستخدمها للرسم والحساب فقط.</div>
+</div>
+<div class="card col8" id="designDemoCard" style="display:none">
+<h3>نموذج تجريبي للتعلم</h3>
+<p class="muted" style="line-height:1.8">هذا الوضع يملأ قيمًا تعليمية فقط لتجربة شكل المنحنى وطريقة الربط مع الحسابات. لا تستخدمه كقيمة تصميمية نهائية.</p>
+<div class="empty"><div><h3>بيانات تعليمية فقط</h3><p>اضغط توليد/تحديث وسيتم بناء منحنيات افتراضية لشرح الفكرة.</p></div></div>
+</div>
+<div class="card col12">
+<h3>منحنيات IDF الناتجة</h3>
+<div class="chartExportBar"><label>جودة تصدير الرسم</label><select id="design_idf_export_scale"><option value="1">100%</option><option value="2">200%</option><option value="3">300%</option><option selected="" value="5">500%</option></select><button class="btn" onclick="exportChartPNG('designIDFChart','design_idf_export_scale','Design_IDF_Curves')">تصدير الرسم PNG</button></div>
+<div class="chartBox"><canvas id="designIDFChart"></canvas></div>
+<div class="resultBox" id="designIDFDetails" style="min-height:120px">اختر مصدر البيانات ثم اضغط توليد/تحديث. المنحنى سيُبنى من الجدول أو المعاملات التي تدخلها، وليس ثابتًا.</div>
+</div>
+<div class="card col12">
+<h3>جدول الشدة الناتج</h3>
+<div class="toolbar"><button class="btn" onclick="exportDesignIDFCSV()">تصدير جدول IDF CSV</button><button class="btn primary" onclick="applyDesignIntensityToRunoff()">إرسال الشدة I إلى Rational Method</button></div>
+<div class="tableWrap"><table id="designIDFTable"><thead></thead><tbody></tbody></table></div>
+</div>
+<div class="card col12 methodExplainCard"><h3>شرح مختصر</h3><div class="methodGuide"><article><h4>هل المنحنى ثابت؟</h4><p>لا. المنحنى يتم إنشاؤه من البيانات التي تدخلها. إذا أدخلت جدول شدات مختلف أو معاملات مختلفة ستتغير الخطوط وقيمة I مباشرة.</p><div class="equation">Table mode: I = interpolation from IDF table<br/>Coefficient mode: I = a / (t + b)^c</div><table class="varTable"><thead><tr><th>العنصر</th><th>المعنى</th><th>من أين يأتي؟</th></tr></thead><tbody><tr><td>Duration / t</td><td>مدة المطر أو Tc بالدقائق</td><td>من حسابات زمن التركيز أو جدول IDF</td></tr><tr><td>Return Period</td><td>فترة الرجوع التصميمية</td><td>من متطلبات الكود أو مستوى الحماية</td></tr><tr><td>I</td><td>شدة المطر التصميمية</td><td>من جدول IDF أو معادلة IDF</td></tr><tr><td>a,b,c,d</td><td>معاملات معادلة IDF</td><td>من الكود/المحطة/الدراسة، وليس من تخمين المستخدم</td></tr></tbody></table><div class="noteBox">للتطوير القادم: يمكن إضافة زر استيراد Excel/CSV وتحليل أمطار تاريخية لاستخراج الجداول والمعاملات آليًا، لكن حاليًا الواجهة أصبحت جاهزة لاستقبال جدول أو معاملات معتمدة.</div></article></div></div>
+</div>
+</div>
+<div class="page" id="hydraulic">
+<div class="pageHeroMini"><div class="card"><div class="heroTitle"><div class="heroBadge">⚙️</div><div><h3>الحسابات الهيدروليكية</h3><p>هنا كل طرق الحساب التفصيلية: IDF السريع، SCS CN، Rainfall Designer، وRational Method. استخدم كل تبويب ثم راجع النتائج في لوحة النتائج.</p></div></div></div><div class="card"><h3>ترتيب العمل المقترح</h3><p>ابدأ من IDF &amp; شدة المطر لاستخراج I، ثم أرسلها إلى Rational Method، وبعدها راجع CN أو التوزيع المطري حسب احتياج المشروع.</p></div></div>
+<div class="tabs" id="calcTabs"></div><div class="unitBox"><b>ملاحظة القيم الافتراضية:</b> أي خانة رقمية تُترك فارغة ستعود تلقائيًا إلى قيمة افتراضية علمية مناسبة كبداية، ويمكن تعديلها حسب بيانات المشروع أو الكود المعتمد.</div>
+<div class="calcPage active" id="idfPage"><div class="grid"><div class="card col4"><h3 data-i="idfTitle">منحنيات IDF</h3><div class="form"><div class="field"><label>a <span class="unitBadge">IDF coefficient</span></label><input id="idf_a" step="0.01" type="number" value="1000"/><small class="unitHint">معامل شدة المطر حسب علاقة IDF المعتمدة. لا يُدخل بالمتر أو السنتيمتر؛ قيمته تؤخذ من الكود/الدراسة.</small></div><div class="field"><label>b <span class="unitBadge">min</span></label><input id="idf_b" step="0.01" type="number" value="10"/><small class="unitHint">زمن الإزاحة داخل معادلة IDF، بوحدة الدقيقة لأن مدة t محسوبة بالدقائق.</small></div><div class="field"><label>c <span class="unitBadge">—</span></label><input id="idf_c" step="0.001" type="number" value="0.8"/><small class="unitHint">أسّ لا بُعدي يتحكم في انخفاض الشدة مع زيادة المدة.</small></div><div class="field"><label>d <span class="unitBadge">—</span></label><input id="idf_d" step="0.001" type="number" value="0"/><small class="unitHint">أسّ لا بُعدي يُستخدم فقط مع المعادلة العامة General.</small></div><div class="field full"><label data-i="formula">المعادلة</label><select id="idf_formula"><option value="sherman">Sherman: I=a/(t+b)^c</option><option value="general">General: I=a*t^d/(t+b)^c</option></select></div><div class="field full"><button class="btn primary" data-i="calculate" onclick="calcIDF()">حساب</button></div></div><div class="equation">I = a / (t + b)^c<br/>I = a × t^d / (t+b)^c</div><div class="unitBox"><b>وحدات IDF:</b> مدة المطر t بالدقائق، والشدة الناتجة I بالـ mm/hr، وعمق المطر Depth بالـ mm. معاملات a,b,c,d يجب أن تكون متوافقة مع هذه الوحدات.</div></div><div class="card col8"><h3 data-i="results">النتائج</h3><div class="toolbar"><input data-placeholder-ar="بحث في الجدول" id="idfSearch" oninput="filterTable('idfTable',this.value)" placeholder="بحث في الجدول"/><button class="btn" data-i="exportCsv" onclick="exportCSV('idf')">تصدير CSV</button></div><div class="chartControls"><div class="field"><label>عنوان الرسم</label><input id="idf_chart_title" value="IDF Curve"/></div><div class="field"><label>عنوان محور X</label><input id="idf_x_title" value="Duration (min)"/></div><div class="field"><label>عنوان محور Y</label><input id="idf_y_title" value="Intensity (mm/hr)"/></div></div><div class="chartExportBar"><label>جودة تصدير الرسم</label><select id="idf_export_scale"><option value="1">100%</option><option value="2">200%</option><option value="3">300%</option><option selected="" value="5">500%</option></select><button class="btn" onclick="exportChartPNG('idfChart','idf_export_scale','IDF_Chart')">تصدير الرسم PNG</button></div><div class="chartBox"><canvas id="idfChart"></canvas></div><div class="tableWrap"><table id="idfTable"><thead><tr><th>Duration (min)</th><th>Intensity (mm/hr)</th><th>Depth (mm)</th></tr></thead><tbody></tbody></table></div></div><div class="card col12 methodExplainCard"><h3>شرح الطريقة بالتفصيل - IDF</h3><div class="methodGuide"><article><h4>الفكرة</h4><p>منحنيات الشدة–المدة–التكرار تستخدم لتقدير شدة المطر التصميمية لمدة هطول معينة. في هذه الوحدة يتم حساب الشدة ثم تحويلها إلى عمق مطر للمدة المختارة.</p><div class="equation">Sherman: I = a / (t + b)^c<br/>General: I = a × t^d / (t + b)^c<br/>Depth = I × t / 60</div><table class="varTable"><thead><tr><th>الرمز</th><th>الشرح</th><th>الوحدة</th></tr></thead><tbody><tr><td>I</td><td>شدة المطر الناتجة من معادلة IDF.</td><td>mm/hr</td></tr><tr><td>t</td><td>مدة الهطول أو مدة التصميم.</td><td>min</td></tr><tr><td>a,b,c,d</td><td>معاملات منحنى IDF حسب المنطقة والكود أو الدراسة الهيدرولوجية.</td><td>حسب المعادلة</td></tr><tr><td>Depth</td><td>عمق المطر المكافئ خلال مدة t.</td><td>mm</td></tr></tbody></table><div class="noteBox">الفائدة: اختيار شدة المطر المناسبة لاستخدامها في حساب التصريف أو تكوين عاصفة تصميمية.</div></article></div></div></div></div>
+<div class="calcPage" id="cnPage"><div class="grid"><div class="card col4"><h3 data-i="cnTitle">طريقة CN</h3><div class="form"><div class="field full"><label data-i="landUse">استخدام الأرض</label><select id="cn_land" onchange="updateCN()"></select></div><div class="field"><label data-i="soil">مجموعة التربة <span class="unitBadge">A-D</span></label><select id="cn_soil" onchange="updateCN()"><option>A</option><option>B</option><option>C</option><option>D</option></select><small class="unitHint">A تربة عالية النفاذية وأقل جريان، وD تربة ضعيفة النفاذية وأعلى جريان.</small></div><div class="field"><label>CN <span class="unitBadge">—</span></label><input id="cn_value" oninput="markManual('cn_value')" step="0.1" type="number" value="65"/><small class="unitHint">رقم لا بُعدي غالبًا بين 30 و98، حسب نوع الأرض والتربة.</small><div class="sourceLine"><span class="sourceTag" id="cnSource">من جدول SCS الافتراضي</span><button class="miniBtn" onclick="resetCNToTable()" type="button">رجوع لقيمة الجدول</button></div></div><div class="field"><label>AMC <span class="unitBadge">—</span></label><select id="cn_amc"><option value="I">I - Dry</option><option selected="" value="II">II - Average</option><option value="III">III - Wet</option></select></div><div class="field"><label>Ia Ratio <span class="unitBadge">—</span></label><select id="cn_ia"><option value="0.2">0.2S</option><option value="0.05">0.05S</option></select><small class="unitHint">نسبة الفواقد الابتدائية λ من التخزين S؛ 0.2S هي القيمة التقليدية، و0.05S تعطي فواقد أقل وجريانًا أكبر.</small></div><div class="field"><label data-i="rainfall">المطر P <span class="unitBadge">mm</span></label><input id="cn_rain" step="0.1" type="number" value="100"/><small class="unitHint">أدخل عمق المطر الكلي بالمليمتر. مثال: 100 mm وليس 0.10 m.</small></div><div class="field full"><button class="btn primary" data-i="calculate" onclick="calcCN()">حساب</button></div></div><div class="equation">S = 25400/CN - 254<br/>Q = (P-Ia)² / ((P-Ia)+S)</div><div class="unitBox"><b>وحدات CN:</b> P و S و Ia و Q كلها بالمليمتر mm. CN و AMC و Ia Ratio قيم لا بُعدية.<br/><b>مجموعة التربة:</b> A أكثر نفاذية وأقل جريان، B نفاذية متوسطة جيدة، C نفاذية منخفضة نسبيًا، D أقل نفاذية وأعلى قابلية للجريان.<br/><b>Ia Ratio:</b> هي λ في المعادلة Ia = λ × S، وتحدد مقدار الفواقد الابتدائية قبل بداية الجريان.</div></div><div class="card col8"><h3 data-i="results">النتائج</h3><div class="toolbar"><button class="btn" data-i="exportCsv" onclick="exportCSV('cn')">تصدير CSV</button></div><div class="resultBox" id="cnDetails"></div><div class="chartControls"><div class="field"><label>عنوان الرسم</label><input id="cn_chart_title" value="SCS CN Runoff Curve"/></div><div class="field"><label>عنوان محور X</label><input id="cn_x_title" value="Rainfall P (mm)"/></div><div class="field"><label>عنوان محور Y</label><input id="cn_y_title" value="Runoff Q (mm)"/></div></div><div class="chartExportBar"><label>جودة تصدير الرسم</label><select id="cn_export_scale"><option value="1">100%</option><option value="2">200%</option><option value="3">300%</option><option selected="" value="5">500%</option></select><button class="btn" onclick="exportChartPNG('cnChart','cn_export_scale','CN_Runoff_Chart')">تصدير الرسم PNG</button></div><div class="chartBox"><canvas id="cnChart"></canvas></div></div><div class="card col12 methodExplainCard"><h3>شرح الطريقة بالتفصيل - SCS Curve Number</h3><div class="methodGuide"><article><h4>الفكرة</h4><p>طريقة CN تقدّر عمق الجريان السطحي الناتج من عاصفة مطرية بناءً على نوع الأرض، مجموعة التربة، حالة الرطوبة السابقة، وعمق المطر الكلي.</p><div class="equation">S = 25400 / CN - 254<br/>Ia = λ × S<br/>Q = (P - Ia)^2 / ((P - Ia) + S), if P &gt; Ia<br/>Q = 0, if P ≤ Ia</div><table class="varTable"><thead><tr><th>الرمز</th><th>الشرح</th><th>الوحدة</th></tr></thead><tbody><tr><td>CN</td><td>رقم المنحنى ويعبر عن قابلية السطح لإنتاج الجريان.</td><td>—</td></tr><tr><td>S</td><td>السعة التخزينية المحتملة بعد بداية الجريان.</td><td>mm</td></tr><tr><td>Ia</td><td>الفواقد الابتدائية قبل بدء الجريان.</td><td>mm</td></tr><tr><td>λ / Ia Ratio</td><td>نسبة الفواقد الابتدائية من التخزين S. عند 0.20 تكون Ia = 0.20S، وعند 0.05 تكون Ia = 0.05S.</td><td>—</td></tr><tr><td>P</td><td>عمق المطر الكلي.</td><td>mm</td></tr><tr><td>Q</td><td>عمق الجريان السطحي الناتج.</td><td>mm</td></tr><tr><td>AMC</td><td>حالة الرطوبة السابقة للتربة: جافة، متوسطة، أو رطبة.</td><td>—</td></tr><tr><td>Soil Group A</td><td>تربة نفاذيتها عالية ومعدل تسرب المياه فيها كبير، لذلك تعطي أقل جريان سطحي.</td><td>—</td></tr><tr><td>Soil Group B</td><td>تربة نفاذيتها متوسطة جيدة، وجريانها السطحي أكبر من A وأقل من C.</td><td>—</td></tr><tr><td>Soil Group C</td><td>تربة نفاذيتها منخفضة نسبيًا، فتنتج جريانًا أعلى عند نفس المطر ونفس استخدام الأرض.</td><td>—</td></tr><tr><td>Soil Group D</td><td>تربة ضعيفة النفاذية أو قريبة من التشبع، وهي أعلى مجموعة في إنتاج الجريان السطحي.</td><td>—</td></tr></tbody></table><div class="noteBox">اختيار مجموعة التربة مهم جدًا لأن نفس استخدام الأرض يعطي CN مختلفًا حسب التربة؛ كلما اتجهنا من A إلى D تزيد قيمة CN ويزيد الجريان السطحي المتوقع.</div><div class="noteBox"><b>توضيح Ia Ratio:</b> الفواقد الابتدائية Ia تمثل المطر الذي يضيع قبل بدء الجريان، مثل البلل الأولي للسطح والتخزين في المنخفضات والاعتراض النباتي. اختيار 0.20S محافظ أكثر ويقلل Q، أما 0.05S فيفترض فواقد أولية أقل وبالتالي يعطي Q أكبر لنفس المطر.</div><div class="noteBox">الفائدة: تقدير كمية الجريان السطحي المتوقعة من المطر، وهي مهمة لتقييم أحمال شبكة صرف مياه الأمطار.</div></article></div></div></div></div>
+<div class="calcPage" id="rainfallPage"><div class="grid"><div class="card col4"><h3>Rainfall Designer</h3><p class="muted">Unit intensity library كاملة بنفس ترتيب القائمة الأصلية. اختر توزيعًا ثم اضبط العمق والمدة والفاصل الزمني.</p><div class="form"><div class="field full"><label>بحث في Unit intensity library</label><input id="rainSearch" oninput="renderRainLibrary(this.value)" placeholder="اكتب للبحث باسم التوزيع"/></div><div class="field"><label>Rainfall depth <span class="unitBadge">mm</span></label><input id="rain_depth" step="0.1" type="number" value="100"/><small class="unitHint">إجمالي عمق المطر المطلوب توزيعه زمنيًا بالمليمتر.</small></div><div class="field"><label>Duration <span class="unitBadge">hr</span></label><input id="rain_duration" step="0.1" type="number" value="24"/><small class="unitHint">مدة العاصفة بالساعات. مثال: 24 = يوم كامل.</small></div><div class="field"><label>Data interval <span class="unitBadge">min</span></label><input id="rain_dt" step="1" type="number" value="60"/><small class="unitHint">الفاصل الزمني بين نقاط الجدول والرسم بالدقائق.</small></div><div class="field"><label>Selected pattern <span class="unitBadge">—</span></label><input id="rain_pattern" oninput="updateRainMethodInfo(this.value)" value="SCS Type II 24-hr"/><small class="unitHint">اسم توزيع المطر المختار من المكتبة، وليس قيمة رقمية.</small></div><div class="field full"><button class="btn primary" onclick="calcRainfall()">تصميم المطر</button></div></div><div class="toolbar"><span class="counter" id="rainCounter">0 / 0</span><button class="btn" onclick="$('rainSearch').value='';renderRainLibrary('')">إظهار الكل</button></div><div class="libraryBox" id="rainLibrary"></div></div><div class="card col8"><h3>النتائج والتمثيل البياني</h3><div class="chartControls"><div class="field"><label>نوع الرسم</label><select id="rain_chart_mode" onchange="displayRainChart()"><option value="mass">Cumulative Storm / Mass Curve 0–1</option><option value="cumdepth">Cumulative Depth</option><option value="hyeto">Hyetograph / Increment</option><option value="combined">Combined</option></select></div><div class="field"><label>عنوان الرسم</label><input id="rain_chart_title" value="Cumulative Storm"/></div><div class="field"><label>عنوان محور X</label><input id="rain_x_title" value="Elapsed Time (hr)"/></div><div class="field"><label>عنوان محور Y</label><input id="rain_y_title" value="Normalized Cumulative Rainfall"/></div></div><div class="toolbar"><button class="btn" onclick="exportCSV('rain')">تصدير CSV</button></div><div class="equation">Pcum(t) = ΣPi / ΣPtotal</div><div class="unitBox"><b>وحدات Rainfall Designer:</b> العمق والتزايد Increment بالمليمتر mm، الزمن بالساعات في جدول النتائج، والفاصل الزمني بالدقائق.<br/><b>ملاحظة الرسم Combined:</b> الأعمدة تظهر على محور Y الأيسر بالـ mm، والمنحنى التراكمي يظهر على محور Y الأيمن من 0 إلى 1 حتى يكون واضحًا.</div><div class="chartExportBar"><label>جودة تصدير الرسم</label><select id="rain_export_scale"><option value="1">100%</option><option value="2">200%</option><option value="3">300%</option><option selected="" value="5">500%</option></select><button class="btn" onclick="exportChartPNG('rainChart','rain_export_scale','Rainfall_Designer_Chart')">تصدير الرسم PNG</button></div><div class="chartBox"><canvas id="rainChart"></canvas></div><div class="tableWrap"><table id="rainTable"><thead><tr><th>Elapsed Time</th><th>Depth</th><th>Increment</th><th>Cumulative 0-1</th></tr></thead><tbody></tbody></table></div></div><div class="card col12" id="rainMethodInfoCard"><h3>شرح الطريقة المختارة</h3><div class="methodGuide" id="rainMethodInfo"></div></div></div></div>
+<div class="calcPage" id="runoffPage"><div class="grid"><div class="card col5"><h3 data-i="runoffTitle">Rational Method - الجريان السطحي</h3><div class="form"><div class="field full"><label data-i="surface">نوع السطح</label><select id="run_surface" onchange="updateRunoffC()"></select></div><div class="field"><label>C <span class="unitBadge">—</span></label><input id="run_c" max="1" min="0" oninput="markManual('run_c')" step="0.001" type="number" value="0.5"/><small class="unitHint">معامل الجريان C في Rational Method، بدون وحدة، من 0 إلى 1 حسب نوع السطح ونسبة النفاذية.</small><div class="sourceLine"><span class="sourceTag" id="runCSource">من جدول معاملات الجريان الافتراضي</span><button class="miniBtn" onclick="resetRunoffCToTable()" type="button">رجوع لقيمة الجدول</button></div></div><div class="field"><label>I <span class="unitBadge">mm/hr</span></label><input id="run_i" step="0.1" type="number" value="50"/><small class="unitHint">شدة المطر التصميمية بالمليمتر/ساعة. في Rational Method تؤخذ عادة من منحنى IDF عند مدة مساوية لـ Tc وفترة الرجوع المختارة.</small></div><div class="field"><label>A <span class="unitBadge">ha</span></label><input id="run_a" step="0.01" type="number" value="10"/><small class="unitHint">مساحة الحوض بالهكتار. 1 ha = 10,000 m². لا تُدخلها بالمتر المربع إلا بعد التحويل.</small></div><div class="field"><label data-i="unit">الوحدة</label><select id="run_unit"><option value="cms">m³/s</option><option value="lps">L/s</option><option value="cfs">ft³/s</option><option value="gpm">GPM</option></select></div><div class="field full"><button class="btn primary" data-i="calculate" onclick="calcRunoff()">حساب</button></div></div><div class="equation">Q = C × I × A / 360</div><div class="unitBox"><b>وحدات Rational Method:</b> C بدون وحدة، I بالـ mm/hr، A بالهكتار ha، والناتج الأساسي Q بالـ m³/s. يمكنك عرض الناتج أيضًا L/s أو ft³/s أو GPM من قائمة الوحدة.</div></div><div class="card col7"><h3 data-i="results">النتائج</h3><div class="toolbar"><button class="btn" data-i="exportCsv" onclick="exportCSV('runoff')">تصدير CSV</button></div><div class="resultBox" id="runDetails"></div></div><div class="card col12 methodExplainCard"><h3>شرح الطريقة بالتفصيل - Rational Method</h3><div class="methodGuide"><article><h4>الفكرة</h4><p>الطريقة العقلانية تستخدم لتقدير التصريف الأقصى من حوض تصريف صغير أو متوسط اعتمادًا على معامل الجريان، شدة المطر، ومساحة الحوض.</p><div class="equation">Q = C × I × A / 360</div><table class="varTable"><thead><tr><th>الرمز</th><th>الشرح</th><th>الوحدة</th></tr></thead><tbody><tr><td>Q</td><td>التصريف الأقصى الناتج.</td><td>m³/s</td></tr><tr><td>C</td><td>معامل الجريان حسب نوع السطح ونفاذيته.</td><td>—</td></tr><tr><td>I</td><td>شدة المطر التصميمية، غالبًا لمدة مساوية أو قريبة من زمن التركيز.</td><td>mm/hr</td></tr><tr><td>A</td><td>مساحة منطقة التصريف.</td><td>ha</td></tr><tr><td>360</td><td>معامل تحويل الوحدات من mm/hr و ha إلى m³/s.</td><td>—</td></tr></tbody></table><div class="noteBox">الفائدة: تحديد Peak Flow لاستخدامه في تصميم مواسير ومداخل وقنوات صرف مياه الأمطار.</div></article></div></div></div></div>
+</div>
+<div class="page" id="settings">
+<div class="pageHeroMini">
+<div class="card"><div class="heroTitle"><div class="heroBadge">🎛️</div><div><h3 data-i="settings">الإعدادات</h3><p class="muted" data-i="settingsText">غيّر لغة البرنامج ونمط الواجهة، وراجع إعدادات العرض العامة.</p></div></div></div>
+<div class="card"><h3>ملخص الواجهة</h3><p class="muted">القائمة الجانبية أصبحت تعرض اللوجو وبيانات المصمم وبيانات التواصل، وتنتقل بسرعة بين مراحل التصميم.</p></div>
+</div>
+<div class="grid">
+<div class="card col6"><h3>المظهر واللغة</h3><div class="form"><div class="field"><label>لغة الواجهة / Interface language</label><select id="lang" onchange="setLang(this.value)"><option value="ar">العربية</option><option value="en">English</option></select><small>يغيّر اتجاه الواجهة والعناوين الأساسية.</small></div><div class="field"><label>نمط الواجهة / Theme</label><select id="theme" onchange="setTheme(this.value)"><option value="dark-gray">Dark Gray</option><option value="light">Light Mode</option></select><small>النمط الافتراضي مناسب للشاشات الداكنة، وLight مناسب للطباعة والمراجعة السريعة.</small></div></div></div>
+<div class="card col6"><h3>اختصارات مفيدة</h3><div class="toolbar"><button class="btn" onclick="showPage('project')">بيانات المشروع</button><button class="btn" onclick="showPage('rawRainfall')">بيانات المطر الخام</button><button class="btn" onclick="showPage('dashboard')">لوحة النتائج</button></div><div class="noteBox">يمكن تطوير هذه الصفحة لاحقًا لإضافة إعدادات وحدات عامة، إعدادات دقة الأرقام، وإعدادات قالب التقرير.</div></div>
+</div>
+</div>
+</section>
+</main>
+</div><div class="toast" id="toast"></div>
+<script src="assets/js/app.js"></script></body></html>
